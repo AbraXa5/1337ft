@@ -1,0 +1,23 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked
+      - run: uv run pytest tests/ -v
+      - name: The container answers
+        run: |
+          docker build -t 1337ft .
+          docker run -d --rm -p 8008:8008 --name 1337ft 1337ft
+          curl --retry 10 --retry-delay 2 --retry-all-errors -sf http://127.0.0.1:8008/ > page.html
+          grep -q "Bypass Paywall" page.html

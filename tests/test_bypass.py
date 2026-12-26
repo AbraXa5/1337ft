@@ -21,7 +21,17 @@ def _make_mock_response(text: str, encoding: str = "utf-8") -> MagicMock:
     mock_resp = MagicMock()
     mock_resp.text = text
     mock_resp.apparent_encoding = encoding
+    mock_resp.status_code = 200
+    mock_resp.headers = {}
     return mock_resp
+
+
+@pytest.fixture(autouse=True)
+def _every_name_is_public():
+    """These tests are about the strategies, so no name is really looked up."""
+    answer = [(2, 1, 6, "", ("93.184.216.34", 0))]
+    with patch("socket.getaddrinfo", return_value=answer):
+        yield
 
 
 # ---------------------------------------------------------------------------
@@ -73,34 +83,18 @@ def test_bypass_returns_response_text():
 # ---------------------------------------------------------------------------
 
 
-def test_bypass_falls_back_to_google_cache():
-    """When the direct fetch fails, the Google Cache strategy must be tried."""
-    with patch("requests.get") as mock_get:
-        mock_get.side_effect = [
-            requests.ConnectionError("blocked"),  # direct fails
-            _make_mock_response("<html>cached</html>"),  # cache succeeds
-        ]
-        result = bypass.bypass_paywall("https://example.com/article")
-
-    assert result == "<html>cached</html>"
-    assert mock_get.call_count == 2
-    cache_url = mock_get.call_args_list[1][0][0]
-    assert "webcache.googleusercontent.com" in cache_url
-
-
 def test_bypass_falls_back_to_archive():
-    """When direct and cache both fail, Wayback Machine is tried."""
+    """When the direct fetch fails, the Wayback Machine is tried."""
     with patch("requests.get") as mock_get:
         mock_get.side_effect = [
             requests.ConnectionError("blocked"),  # direct fails
-            requests.ConnectionError("cache unavailable"),  # cache fails
             _make_mock_response("<html>archived</html>"),  # archive succeeds
         ]
         result = bypass.bypass_paywall("https://example.com/article")
 
     assert result == "<html>archived</html>"
-    assert mock_get.call_count == 3
-    archive_url = mock_get.call_args_list[2][0][0]
+    assert mock_get.call_count == 2
+    archive_url = mock_get.call_args_list[1][0][0]
     assert "web.archive.org" in archive_url
 
 

@@ -5,10 +5,11 @@ A small attempt at trying to replicate [12ft.io](https://12ft.io/)
 Since websites want crawlers to index their data, showing crawlers a paywall is counter-intuitive. This project exploits that by cycling through several bypass strategies:
 
 1. **Bot UA + Referer spoofing** — Rotate through Googlebot, Bingbot, Facebookbot, Twitterbot, and LinkedInBot user-agents with a matching search-engine referer header.
-2. **Google Cache proxy** — Fetch the cached version via `webcache.googleusercontent.com`.
-3. **Wayback Machine fallback** — Retrieve the latest snapshot from `web.archive.org`.
+2. **Wayback Machine fallback** — Retrieve the latest snapshot from `web.archive.org`.
 
 Strategies are tried in order; the first successful response is returned.
+
+It only fetches public addresses. Every redirect is checked too, so a page can't send it to something on your own network.
 
 ## Usage
 
