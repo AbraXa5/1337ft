@@ -5,9 +5,7 @@ WORKDIR /app
 # Compile bytecode for faster cold starts; copy deps instead of symlinking
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
-    FLASK_APP=1337ft/__main__.py \
-    FLASK_DEBUG=0 \
-    FLASK_RUN_PORT=8008
+    HOST=0.0.0.0
 
 # Install dependencies first so this layer is cached unless lockfile changes
 COPY uv.lock pyproject.toml README.md ./
@@ -19,4 +17,4 @@ COPY ./1337ft ./1337ft
 
 EXPOSE 8008
 
-CMD ["uv", "run", "flask", "run", "--host=0.0.0.0"]
+CMD ["uv", "run", "--no-dev", "python", "-m", "1337ft"]

@@ -53,7 +53,7 @@ def test_post_ssrf_link_local_blocked(client):
 
 def test_post_valid_url_returns_content(client):
     with (
-        patch.object(_views, "_validate_url"),
+        patch.object(_views, "validate_url"),
         patch.object(_views, "bypass_paywall") as mock_bypass,
     ):
         mock_bypass.return_value = "<html><body><p>Article content</p></body></html>"
@@ -66,7 +66,7 @@ def test_post_valid_url_returns_content(client):
 def test_post_valid_url_content_not_jinja_rendered(client):
     """Ensure fetched content with Jinja2 syntax is NOT executed server-side."""
     with (
-        patch.object(_views, "_validate_url"),
+        patch.object(_views, "validate_url"),
         patch.object(_views, "bypass_paywall") as mock_bypass,
     ):
         mock_bypass.return_value = "<html><body>{{ 7 * 7 }}</body></html>"
@@ -79,7 +79,7 @@ def test_post_valid_url_content_not_jinja_rendered(client):
 
 def test_post_fetch_failure_returns_502(client):
     with (
-        patch.object(_views, "_validate_url"),
+        patch.object(_views, "validate_url"),
         patch.object(
             _views, "bypass_paywall", side_effect=req.RequestException("timeout")
         ),

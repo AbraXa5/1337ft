@@ -7,7 +7,7 @@
     readme          = "README.md"
     requires-python = ">=3.11"
 
-    dependencies = ["requests>=2.32.0", "Flask>=3.1.0", "flask-limiter>=3.5"]
+    dependencies = ["requests>=2.32.0", "Flask>=3.1.0", "flask-limiter>=3.5", "waitress>=3.0"]
 
     [project.scripts]
         "1337ft" = "1337ft.__main__:main"
